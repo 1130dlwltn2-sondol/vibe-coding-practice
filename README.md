@@ -5,7 +5,8 @@
 - 앱 위치: [`K-VIBE/`](K-VIBE/) (정적 사이트, 서버·DB 없음)
 - 테스트: `cd K-VIBE && npm test`
 - 로컬 실행: `cd K-VIBE && python3 -m http.server` 후 http://localhost:8000
-- 배포: Vercel, Root Directory = `K-VIBE`
+- 배포: Vercel 프로젝트 `k-vibe` (팀 acme) — https://k-vibe-three.vercel.app
+  - 현재는 `K-VIBE/` 폴더를 직접 업로드한 상태입니다. `main`에 병합한 뒤 Vercel에서 GitHub 저장소를 연결하고 Root Directory를 `K-VIBE`로 정하면, 이후에는 푸시할 때마다 자동으로 배포됩니다.
 
 ## 수익 구조
 1. **제휴 링크**: 숙소, 투어, eSIM, 교통. `K-VIBE/js/data/partners.js`의 `YOUR_AFFILIATE_ID`를 각 제휴 프로그램에 가입해 받은 ID로 바꾸세요. 바꾸기 전까지는 수수료가 발생하지 않습니다.
