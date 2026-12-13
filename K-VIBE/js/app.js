@@ -25,9 +25,38 @@ let state = decodePlan(location.hash) ?? normalizeState({ city: 'seoul', days: 3
 let shown = Boolean(decodePlan(location.hash));
 const t = () => STRINGS[lang];
 
+// Wrap each word in a span so motion.js can animate words individually.
+function splitWords(el, text) {
+  el.setAttribute('aria-label', text);
+  el.replaceChildren(...text.split(' ').flatMap((word, i) => [
+    ...(i ? [' '] : []),
+    h('span', { class: 'w', 'aria-hidden': 'true' }, h('span', { class: 'wi' }, word)),
+  ]));
+}
+
+function goTo(selector) {
+  if (window.KVibeMotion) window.KVibeMotion.scrollTo(selector);
+  else document.querySelector(selector).scrollIntoView({ behavior: 'smooth' });
+}
+
+function renderCityTrack() {
+  $('#city-track').replaceChildren(...CITIES.map((c, i) => h('article', { class: `city-card city-card--${c.id}` },
+    h('span', { class: 'city-index' }, String(i + 1).padStart(2, '0')),
+    h('h3', {}, c.name[lang]),
+    h('p', { class: 'city-ko' }, lang === 'en' ? c.name.ko : c.name.en),
+    h('p', { class: 'city-blurb' }, c.blurb[lang]),
+    h('button', {
+      type: 'button', class: 'btn primary light',
+      onclick: () => { state.city = c.id; renderForm(); goTo('#planner'); },
+    }, `${t().planCity(c.name[lang])} →`))));
+}
+
 function renderStatic() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t()[el.dataset.t]; });
+  splitWords($('#hero-title'), t().heroTitle);
+  splitWords($('#statement'), t().statement);
+  renderCityTrack();
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   $('#how').replaceChildren(...t().how.map(s => h('li', {}, s)));
   $('#pro-price').textContent = PRO_PRICE;
@@ -103,6 +132,7 @@ function renderResult() {
       h('p', { class: 'muted' }, t().prepSub),
       h('div', { class: 'partners' }, partnerLinksFor(state.city).map(partnerCard))),
   );
+  document.dispatchEvent(new CustomEvent('kvibe:result'));
 }
 
 async function share() {
@@ -117,7 +147,10 @@ function toast(msg) {
   setTimeout(() => el.classList.remove('show'), 1800);
 }
 
-function renderAll() { renderStatic(); renderForm(); renderResult(); }
+function renderAll() {
+  renderStatic(); renderForm(); renderResult();
+  document.dispatchEvent(new CustomEvent('kvibe:rendered'));
+}
 
 $('#days').addEventListener('input', e => { state.days = Number(e.target.value); renderForm(); });
 $('#go').addEventListener('click', () => {
@@ -125,7 +158,7 @@ $('#go').addEventListener('click', () => {
   shown = true;
   history.replaceState(null, '', `#${encodePlan(state)}`);
   renderResult();
-  $('#result').scrollIntoView({ behavior: 'smooth' });
+  goTo('#result');
 });
 document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
   lang = b.dataset.lang; localStorage.setItem('kvibe-lang', lang); renderAll();

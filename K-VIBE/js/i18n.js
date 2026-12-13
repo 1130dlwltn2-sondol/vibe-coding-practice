@@ -1,5 +1,13 @@
 export const STRINGS = {
   en: {
+    eyebrow: 'K-VIBE Trip Planner',
+    heroTitle: 'Korea, your way.',
+    explore: 'Explore cities',
+    statement: 'Five cities. Seventy hand-picked places. One itinerary that keeps every day in one neighbourhood — so you spend your trip exploring, not commuting.',
+    citiesTitle: 'Pick your city.',
+    planCity: n => `Plan ${n}`,
+    plannerTitle: 'Build your trip.',
+    plannerSub: 'Three choices. Thirty seconds.',
     tagline: 'Your Korea trip, planned in 30 seconds.',
     heroSub: 'Pick a city, your days and your vibe. Get a day-by-day itinerary grouped by neighbourhood — free, no sign-up.',
     start: 'Plan my trip',
@@ -21,6 +29,14 @@ export const STRINGS = {
     empty: 'Not enough places for this mix — try fewer days or more interests.',
   },
   ko: {
+    eyebrow: 'K-VIBE 여행 플래너',
+    heroTitle: '한국을, 당신의 방식으로.',
+    explore: '도시 둘러보기',
+    statement: '다섯 도시. 엄선한 일흔 곳. 하루를 한 동네로 묶은 일정이라, 이동이 아니라 여행에 시간을 씁니다.',
+    citiesTitle: '도시를 고르세요.',
+    planCity: n => `${n} 일정 짜기`,
+    plannerTitle: '여행을 만들어 보세요.',
+    plannerSub: '세 번의 선택, 30초.',
     tagline: '한국 여행 일정, 30초면 끝.',
     heroSub: '도시·일수·취향만 고르면 동네별로 묶인 일자별 일정이 나옵니다. 무료, 가입 없음.',
     start: '일정 만들기',
