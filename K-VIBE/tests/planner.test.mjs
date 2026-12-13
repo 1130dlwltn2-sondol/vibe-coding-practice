@@ -92,3 +92,15 @@ test('partnerLinksFor filters by city and keeps placeholder ids', () => {
   for (const l of links) assert.ok(l.cities === '*' || l.cities.includes('jeju'));
   assert.ok(PARTNERS.every(p => p.url.startsWith('https://')));
 });
+
+test('each full day mixes time slots (no all-evening days)', () => {
+  for (const city of ['seoul', 'busan', 'jeju', 'gyeongju', 'jeonju']) {
+    for (const interests of [[], ['food', 'nature'], ['history']]) {
+      const plan = generateItinerary({ city, days: 3, interests, pace: 'balanced' });
+      for (const d of plan.days) {
+        const slots = new Set(d.items.map(p => p.slot));
+        assert.ok(slots.size >= 2, `${city} ${interests} day ${d.day}: ${[...slots]}`);
+      }
+    }
+  }
+});

@@ -27,17 +27,23 @@ export function generateItinerary(rawState, places = PLACES) {
     .slice(0, state.days * PACES[state.pace])
     .map(x => x.p);
 
-  // Cluster by area so each day stays in one neighbourhood where possible.
-  const areas = [...new Set(ranked.map(p => p.area))];
-  const clustered = areas.flatMap(a => ranked.filter(p => p.area === a));
-
+  // Build each day greedily: prefer an unused time slot first, then staying in the day's first area.
+  const pool = [...ranked];
   const days = [];
-  let cursor = 0;
   for (let d = 0; d < state.days; d++) {
-    const size = Math.ceil((clustered.length - cursor) / (state.days - d));
-    const items = clustered.slice(cursor, cursor + size)
-      .sort((a, b) => SLOT_ORDER[a.slot] - SLOT_ORDER[b.slot]);
-    cursor += size;
+    const size = Math.ceil(pool.length / (state.days - d));
+    const items = [];
+    while (items.length < size) {
+      const used = new Set(items.map(p => p.slot));
+      const anchor = items[0]?.area;
+      let best = 0, bestScore = -1;
+      pool.forEach((p, i) => {
+        const sc = (used.has(p.slot) ? 0 : 2) + (p.area === anchor ? 1 : 0);
+        if (sc > bestScore) { best = i; bestScore = sc; }
+      });
+      items.push(pool.splice(best, 1)[0]);
+    }
+    items.sort((a, b) => SLOT_ORDER[a.slot] - SLOT_ORDER[b.slot]);
     days.push({ day: d + 1, items });
   }
   return { city: state.city, days };
